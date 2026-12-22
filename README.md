@@ -85,6 +85,9 @@ the patched build logged no crash and no CheckJNI error.
 Measured with `expo` 58.1.5, React Native 0.88.2, on an Android 16 (API 36) x86_64
 emulator, using debug APKs with the JS bundle embedded.
 
+The same app on SDK 59 (`expo` 59.0.6, `expo-gl` 59.0.0, React Native 0.89.1), after 20:
+20 (20) with the published package and 0 (0) with the patch.
+
 `createContextAsync` + `destroyContextAsync`, 20 and then 40 times (tested with a
 temporary variant of `App.js`): 20 and 40 instances without the patch, 0 and 0 with it.
 
