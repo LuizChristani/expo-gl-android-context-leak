@@ -10,25 +10,38 @@ Contexts created with `GLView.createContextAsync` and destroyed with
 
 ## Reproduce
 
-Requirements: Node, an Android emulator or device, `adb` and Python 3.
+Requirements: Node and an Android emulator or device.
 
 ```sh
 npm install
 npx expo run:android
-python3 count_glcontexts.py            # add -s <serial> if several devices are connected
 ```
 
-1. Run the script right after the app opens: the baseline is 0.
-2. Press **Mount and unmount 20 GLViews** and wait for `done`. Each `GLView` is
-   unmounted after `onContextCreate` drew a frame, one at a time.
-3. Run the script again. Press the button and run it once more.
-
-The script runs `am dumpheap -g` (garbage collection, then heap dump), counts the
-`GLContext` instances in the dump and deletes the dump.
+1. The app shows `Still in memory: 0` when it opens.
+2. Press **Mount and unmount 20 GLViews**. Each `GLView` is unmounted after
+   `onContextCreate` drew a frame, one at a time.
+3. Wait for `Still in memory` to change from `counting...` to a number. Press the button
+   again to run another 20.
 
 **Expected:** 0 live `GLContext` instances once every `GLView` is unmounted.
 
 **Actual:** one instance per mounted `GLView`, each a JNI global root.
+
+The number on screen comes from a small local module (`modules/glcontext-counter`) that
+runs a garbage collection and then counts the instances with `android.os.Debug`. It is
+meant for debug builds only.
+
+### Optional: check with a heap dump
+
+With `adb` and Python 3, this counts the same objects from outside the app and also shows
+how many are JNI global roots:
+
+```sh
+python3 count_glcontexts.py            # add -s <serial> if several devices are connected
+```
+
+It runs `am dumpheap -g` (garbage collection, then heap dump), counts the `GLContext`
+instances in the dump and deletes the dump.
 
 ## Apply the fix
 
