@@ -33,7 +33,8 @@ The script runs `am dumpheap -g` (garbage collection, then heap dump), counts th
 ## Apply the fix
 
 The fix wraps the global reference in a `shared_ptr` whose deleter calls
-`DeleteGlobalRef`, so it is released when the native context is destroyed.
+`DeleteGlobalRef`, so it is released when the native context is destroyed. If that
+happens on a thread that is not attached to the JVM, the deleter attaches it for the call.
 
 The published `expo-gl` ships a prebuilt AAR, so it has to be built from source.
 Add this to `package.json`:
